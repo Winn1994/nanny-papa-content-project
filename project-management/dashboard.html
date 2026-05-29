@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奶爸育儿项目 | 项目仪表台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0a0e14;
+            --bg-primary: #111820;
+            --bg-secondary: #1a232e;
+            --bg-card: #151d28;
+            --border: #2a3545;
+            --text-primary: #e8ecf1;
+            --text-secondary: #8a95a8;
+            --text-muted: #5a6a7e;
+            --accent-cyan: #00d9ff;
+            --accent-cyan-dim: #00d9ff33;
+            --accent-orange: #ff6b35;
+            --accent-orange-dim: #ff6b3533;
+            --accent-green: #22c55e;
+            --accent-yellow: #fbbf24;
+            --accent-purple: #a855f7;
+            --gradient-cyan: linear-gradient(135deg, #00d9ff 0%, #00a8cc 100%);
+            --gradient-orange: linear-gradient(135deg, #ff6b35 0%, #ff4500 100%);
+            --shadow-glow: 0 0 40px rgba(0, 217, 255, 0.15);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+            background:
+                radial-gradient(ellipse at 20% 20%, var(--accent-cyan-dim) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, var(--accent-orange-dim) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(0, 217, 255, 0.02) 50px,
+                    rgba(0, 217, 255, 0.02) 51px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(0, 217, 255, 0.02) 50px,
+                    rgba(0, 217, 255, 0.02) 51px
+                );
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 48px;
+            animation: fadeSlideDown 0.8s ease-out;
+        }
+
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-left h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header-left p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .project-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.875rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent-orange); }
+            50% { opacity: 0.6; box-shadow: 0 0 16px var(--accent-orange); }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            transition: all 0.3s ease;
+            animation: fadeScaleIn 0.6s ease-out backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeScaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-4px);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.cyan { color: var(--accent-cyan); }
+        .stat-value.orange { color: var(--accent-orange); }
+        .stat-value.green { color: var(--accent-green); }
+        .stat-value.yellow { color: var(--accent-yellow); }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+        }
+
+        .stat-sublabel {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--gradient-cyan);
+            border-radius: 2px;
+        }
+
+        /* Phase Timeline */
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .phase-item {
+            position: relative;
+            text-align: center;
+            padding: 16px 8px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .phase-item:hover {
+            background: var(--bg-card);
+            border-color: var(--border);
+        }
+
+        .phase-item.active {
+            background: var(--accent-cyan-dim);
+            border-color: var(--accent-cyan);
+        }
+
+        .phase-item.completed {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border-color: var(--accent-green);
+        }
+
+        .phase-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .phase-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .phase-duration {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            margin-bottom: 32px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .progress-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-percent {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-secondary);
+            border-radius: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-cyan);
+            border-radius: 100px;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: var(--bg-card);
+            transform: translateX(8px);
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .task-checkbox.pending {
+            border-color: var(--border);
+        }
+
+        .task-checkbox.done {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .task-checkbox.done::after {
+            content: '✓';
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .task-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .task-tag {
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .task-tag.pending {
+            background: var(--accent-orange-dim);
+            color: var(--accent-orange);
+        }
+
+        .task-tag.done {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+        }
+
+        /* Goals Section */
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .goal-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .goal-card:hover {
+            transform: scale(1.02);
+        }
+
+        .goal-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .goal-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .goal-target {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .goal-current {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Business Model */
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .model-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border-left: 3px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .model-card:hover {
+            transform: translateX(8px);
+            border-left-color: var(--accent-cyan);
+        }
+
+        .model-phase {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .model-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            margin-bottom: 8px;
+        }
+
+        .model-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Heartbeat Chart */
+        .heartbeat-wrapper {
+            margin-top: 32px;
+        }
+
+        .heartbeat-chart {
+            display: flex;
+            align-items: flex-end;
+            height: 120px;
+            gap: 4px;
+            padding: 20px 0;
+        }
+
+        .heartbeat-bar {
+            flex: 1;
+            background: var(--bg-secondary);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .heartbeat-bar::before {
+            content: attr(data-week);
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .heartbeat-bar.active {
+            background: var(--gradient-cyan);
+        }
+
+        .heartbeat-bar.future {
+            background: linear-gradient(to top, var(--accent-cyan-dim), transparent);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .phase-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .header-right {
+                text-align: left;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .phase-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .goals-grid, .model-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations for data loading */
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>🍼 奶爸育儿内容工作室</h1>
+                <p>项目仪表台 · 实时监控</p>
+            </div>
+            <div class="header-right">
+                <div class="project-status">
+                    <span class="status-dot"></span>
+                    <span>Phase 0 启动准备</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Key Stats -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">当前阶段</div>
+                <div class="stat-value cyan">Phase 0</div>
+                <div class="stat-sublabel">启动准备 · 第1周</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">总体进度</div>
+                <div class="stat-value orange">0%</div>
+                <div class="stat-sublabel">0 / 30 任务完成</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">本月收入</div>
+                <div class="stat-value yellow">¥0</div>
+                <div class="stat-sublabel">目标: ¥2,000</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">累计收入</div>
+                <div class="stat-value green">¥0</div>
+                <div class="stat-sublabel">目标: ¥36,000/年</div>
+            </div>
+        </section>
+
+        <section class="main-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Phase Timeline -->
+                <div class="card" style="margin-bottom: 32px;">
+                    <div class="card-title">项目阶段</div>
+                    <div class="phase-grid">
+                        <div class="phase-item active">
+                            <div class="phase-number">01</div>
+                            <div class="phase-label">启动</div>
+                            <div class="phase-duration">第1周</div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">02</div>
+                            <div class="phase-label">技能</div>
+                            <div class="phase-duration">2-4周</div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">03</div>
+                            <div class="phase-label">作品</div>
+                            <div class="phase-duration">5-8周</div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">04</div>
+                            <div class="phase-label">试水</div>
+                            <div class="phase-duration">9-12周</div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">05</div>
+                            <div class="phase-label">运营</div>
+                            <div class="phase-duration">13-24周</div>
+                        </div>
+                        <div class="phase-item">
+                            <div class="phase-number">06</div>
+                            <div class="phase-label">升级</div>
+                            <div class="phase-duration">25-52周</div>
+                        </div>
+                    </div>
+
+                    <!-- Overall Progress -->
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span class="progress-title">总项目进度</span>
+                            <span class="progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Tasks -->
+                <div class="card">
+                    <div class="card-title">当前任务 · Phase 0</div>
+                    <div class="task-list">
+                        <div class="task-item">
+                            <div class="task-checkbox pending"></div>
+                            <div class="task-info">
+                                <div class="task-name">0.1 闲鱼账号准备</div>
+                                <div class="task-meta">完善头像、简介、芝麻信用</div>
+                            </div>
+                            <div class="task-tag pending">待开始</div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-checkbox pending"></div>
+                            <div class="task-info">
+                                <div class="task-name">0.2 小红书账号准备</div>
+                                <div class="task-meta">完善资料、实名认证</div>
+                            </div>
+                            <div class="task-tag pending">待开始</div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-checkbox pending"></div>
+                            <div class="task-info">
+                                <div class="task-name">0.3 竞品调研</div>
+                                <div class="task-meta">记录10个竞品数据</div>
+                            </div>
+                            <div class="task-tag pending">待开始</div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-checkbox pending"></div>
+                            <div class="task-info">
+                                <div class="task-name">0.4 细分定位</div>
+                                <div class="task-meta">确定"奶爸+育儿"方向</div>
+                            </div>
+                            <div class="task-tag pending">待开始</div>
+                        </div>
+                        <div class="task-item">
+                            <div class="task-checkbox pending"></div>
+                            <div class="task-info">
+                                <div class="task-name">0.5 AI工具准备</div>
+                                <div class="task-meta">配置Claude/Kimi</div>
+                            </div>
+                            <div class="task-tag pending">待开始</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Business Goals -->
+                <div class="card" style="margin-bottom: 32px;">
+                    <div class="card-title">成功标准</div>
+                    <div class="goals-grid">
+                        <div class="goal-card">
+                            <div class="goal-icon">🎯</div>
+                            <div class="goal-label">6个月</div>
+                            <div class="goal-target">第1单</div>
+                            <div class="goal-current">当前: 0单</div>
+                        </div>
+                        <div class="goal-card">
+                            <div class="goal-icon">📈</div>
+                            <div class="goal-label">12个月</div>
+                            <div class="goal-target">¥5,000/月</div>
+                            <div class="goal-current">当前: ¥0</div>
+                        </div>
+                        <div class="goal-card">
+                            <div class="goal-icon">🏆</div>
+                            <div class="goal-label">24个月</div>
+                            <div class="goal-target">¥15,000/月</div>
+                            <div class="goal-current">当前: ¥0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Model -->
+                <div class="card">
+                    <div class="card-title">商业模式</div>
+                    <div class="model-grid">
+                        <div class="model-card">
+                            <div class="model-phase">Phase 1</div>
+                            <div class="model-price">¥99-199</div>
+                            <div class="model-desc">单篇脚本代写</div>
+                        </div>
+                        <div class="model-card">
+                            <div class="model-phase">Phase 2</div>
+                            <div class="model-price">¥199-399</div>
+                            <div class="model-desc">脚本+咨询</div>
+                        </div>
+                        <div class="model-card">
+                            <div class="model-phase">Phase 3</div>
+                            <div class="model-price">¥499-999</div>
+                            <div class="model-desc">会员+课程</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Heartbeat -->
+                <div class="card" style="margin-top: 32px;">
+                    <div class="card-title">项目心跳</div>
+                    <div class="heartbeat-wrapper">
+                        <div class="heartbeat-chart">
+                            <div class="heartbeat-bar" data-week="W1" style="height: 20%;"></div>
+                            <div class="heartbeat-bar future" data-week="W2" style="height: 30%;"></div>
+                            <div class="heartbeat-bar future" data-week="W3" style="height: 50%;"></div>
+                            <div class="heartbeat-bar future" data-week="W4" style="height: 60%;"></div>
+                            <div class="heartbeat-bar future" data-week="W5" style="height: 70%;"></div>
+                            <div class="heartbeat-bar future" data-week="W6" style="height: 80%;"></div>
+                            <div class="heartbeat-bar future" data-week="W7" style="height: 90%;"></div>
+                            <div class="heartbeat-bar future" data-week="W8" style="height: 100%;"></div>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">每周活跃度预测</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <div style="color: var(--text-muted); font-size: 0.8rem;">
+                奶爸育儿内容创业项目 · 项目仪表台 v1.0
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.8rem;">
+                最后更新: <span id="last-update"></span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Set last update time
+        const now = new Date();
+        const updateStr = now.getFullYear() + '-' +
+            String(now.getMonth()+1).padStart(2,'0') + '-' +
+            String(now.getDate()).padStart(2,'0') + ' ' +
+            String(now.getHours()).padStart(2,'0') + ':' +
+            String(now.getMinutes()).padStart(2,'0');
+        document.getElementById('last-update').textContent = updateStr;
+
+        // Animate progress bar on load
+        setTimeout(() => {
+            document.querySelector('.progress-fill').style.width = '0%';
+            setTimeout(() => {
+                document.querySelector('.progress-fill').style.width = '0%';
+            }, 100);
+        }, 500);
+
+        // Interactive phase tooltips
+        document.querySelectorAll('.phase-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.phase-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
